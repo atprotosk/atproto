@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-02-27 14:03+0100\n"
-"PO-Revision-Date: 2026-10-29 20:37+0100\n"
+"PO-Revision-Date: 2026-11-14 17:33+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: sk\n"
@@ -145,12 +145,12 @@ msgstr "anna.com"
 #. placeholder {0}: domains?.[0] ?? '.example.com'
 #: src/components/forms/fields/handle-field.tsx
 msgid "alice{0}"
-msgstr "alice{0}"
+msgstr "anna{0}"
 
 #: src/components/forms/fields/email-field.tsx
 #: src/components/forms/fields/identifier-field.tsx
 msgid "alice@example.com"
-msgstr "alice@example.com"
+msgstr "anna@example.com"
 
 #: src/components/disable-email-auth-factor-dialog.tsx
 #: src/components/reset-password-view.tsx
@@ -539,7 +539,7 @@ msgstr "Zapnuté"
 
 #: src/components/forms/fields/new-password-field.tsx
 msgid "Enter a password"
-msgstr "Zadajte nové heslo"
+msgstr "Zadaj nové heslo"
 
 #: src/components/reset-password-view.tsx
 msgid "Enter the code you received by email to reset your password."
@@ -547,7 +547,7 @@ msgstr "Zadaj kód, ktorý si dostal/-la e-mailom na obnovenie hesla."
 
 #: src/components/update-handle-custom-form.tsx
 msgid "Enter the domain you want to use"
-msgstr "Zadajte doménu, ktorú chceš použiť"
+msgstr "Zadaj doménu, ktorú chceš použiť"
 
 #: src/components/disable-email-auth-factor-dialog.tsx
 msgid "Enter the security code we sent to <0>{email}</0> to disable email two-factor authentication."
@@ -555,11 +555,11 @@ msgstr "Zadaj bezpečnostný kód, ktorý sme poslali na <0>{email}</0>, na vypn
 
 #: src/components/reset-password-view.tsx
 msgid "Enter your account's identifier and we'll send you a reset code."
-msgstr "Zadajte identifikátor svojho účtu a pošleme vám resetovací kód."
+msgstr "Zadaj identifikátor svojho účtu a pošleme ti resetovací kód."
 
 #: src/components/forms/fields/new-password-field.tsx
 msgid "Enter your new password"
-msgstr "Zadajte svoje nové heslo"
+msgstr "Zadaj svoje nové heslo"
 
 #: src/components/sign-in-form.tsx src/components/sign-in-view.tsx
 msgid "Enter your password"
@@ -839,7 +839,7 @@ msgstr "Spravovať svoje aktívne relácie"
 
 #: src/components/utils/scope-description.tsx
 msgid "Manage your profile, posts, likes and follows"
-msgstr "Bude môcť spravovať tvoj profil, príspevky a sledovania."
+msgstr "Bude môcť spravovať tvoj profil, príspevky a sledovania"
 
 #: src/components/utils/scope-description.tsx
 msgid "Manage your profile, posts, likes and follows as well as read your private preferences"
@@ -977,7 +977,7 @@ msgstr "Skontroluj svoj overovací kód a skús to znova."
 
 #: src/components/update-email-form.tsx
 msgid "Please enter the security code that was sent to your email address."
-msgstr "Zadajte bezpečnostný kód, ktorý bol odoslaný na vašu e-mailovú adresu."
+msgstr "Zadaj bezpečnostný kód, ktorý bol odoslaný na tvoju e-mailovú adresu."
 
 #: src/data/account.ts src/data/email.ts
 msgid "Please try again in a moment."
@@ -1330,11 +1330,11 @@ msgstr "Typ"
 
 #: src/components/update-handle-custom-form.tsx
 msgid "Type your domain"
-msgstr "Zadajte svoju doménu"
+msgstr "Zadaj svoju doménu"
 
 #: src/components/forms/fields/new-handle-field.tsx
 msgid "Type your username"
-msgstr "Zadajte svoje používateľské meno"
+msgstr "Zadaj svoje používateľské meno"
 
 #: src/contexts/session.tsx
 msgid "Unauthorized"
@@ -1587,7 +1587,7 @@ msgstr "Váš obsah (profil, príspevky, kanály, zoznamy atď.) bude skrytý v 
 
 #: src/components/update-email-dialog.tsx
 msgid "Your email address has been successfully updated and needs to be verified. Please enter the verification code that was sent to <0>{email}</0>."
-msgstr "Vaša e-mailová adresa bola úspešne zmenená a je potrebné ju overiť. Zadajte overovací kód, ktorý bol odoslaný na <0>{email}</0>."
+msgstr "Tvoja e-mailová adresa bola úspešne zmenená a je potrebné ju overiť. Zadaj overovací kód, ktorý bol odoslaný na <0>{email}</0>."
 
 #: src/data/email.ts
 msgid "Your email address has been verified."
