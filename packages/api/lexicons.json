@@ -396,6 +396,7 @@
     "tools.ozone.report.getReport",
     "tools.ozone.report.listActivities",
     "tools.ozone.report.queryActivities",
+    "tools.ozone.report.queryModeratorActivity",
     "tools.ozone.report.queryReports",
     "tools.ozone.report.reassignQueue",
     "tools.ozone.report.refreshStats",
@@ -1826,7 +1827,7 @@
     },
     "tools.ozone.moderation.emitEvent": {
       "uri": "file://../../lexicons/tools/ozone/moderation/emitEvent.json",
-      "cid": "bafyreib7hk5p57u6tonqgrrpxfnzhr6awk3qacwtvqtu4y72bjnz3mdwwy"
+      "cid": "bafyreigxjwdvu4nw5ch2ce7xhjktx3g5b54tpl7m6ddx5uvrqlg7udjmb4"
     },
     "tools.ozone.moderation.getAccountPreferences": {
       "uri": "file://../../lexicons/tools/ozone/moderation/getAccountPreferences.json",
@@ -1963,6 +1964,10 @@
     "tools.ozone.report.queryActivities": {
       "uri": "file://../../lexicons/tools/ozone/report/queryActivities.json",
       "cid": "bafyreib32f4zbtwyzub34hgif7rgkyhyj3uysmx2spcatapctwvwreouwm"
+    },
+    "tools.ozone.report.queryModeratorActivity": {
+      "uri": "file://../../lexicons/tools/ozone/report/queryModeratorActivity.json",
+      "cid": "bafyreib3cwkpf2wnmwyiila2cwhabb5ffgwtuf6sba2krgyrcosjhc4gvy"
     },
     "tools.ozone.report.queryReports": {
       "uri": "file://../../lexicons/tools/ozone/report/queryReports.json",
