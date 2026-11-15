@@ -75,8 +75,26 @@ describe('BSG token', () => {
 
   it('uses sub as the viewer', async () => {
     const token = await createToken({ secret, claims: { sub: userDid } })
-    await expect(verifier.standardRead()(reqCtx(token))).resolves.toEqual({
+    const output = await verifier.standardRead()(reqCtx(token))
+    expect(output).toEqual({
       credentials: { type: 'standard', aud: serviceDid, iss: userDid },
+    })
+    expect(output.credentials.serviceJwt).toBeUndefined()
+  })
+
+  it('passes on the service JWT from service_auth', async () => {
+    const serviceJwt = await createToken({ secret, typ: 'JWT' })
+    const token = await createToken({
+      secret,
+      claims: { sub: userDid, service_auth: serviceJwt },
+    })
+    await expect(verifier.standardRead()(reqCtx(token))).resolves.toEqual({
+      credentials: {
+        type: 'standard',
+        aud: serviceDid,
+        iss: userDid,
+        serviceJwt,
+      },
     })
   })
 
@@ -168,9 +186,6 @@ describe('internal service token', () => {
     await expect(verifier.internal(reqCtx(token))).resolves.toEqual({
       credentials: { type: 'internal', iss: 'chat', sub: userDid },
     })
-    await expect(verifier.internalOrRole(reqCtx(token))).resolves.toMatchObject(
-      { credentials: { type: 'internal' } },
-    )
   })
 
   it('accepts a token without sub', async () => {
@@ -256,7 +271,7 @@ describe('internal service token', () => {
     await expect(verifier.standardRead()(reqCtx(token))).rejects.toThrow()
   })
 
-  it('accepts the admin password in internalOrRole only', async () => {
+  it('rejects the admin password', async () => {
     const req = {
       req: {
         url: `/xrpc/${method}`,
@@ -266,9 +281,6 @@ describe('internal service token', () => {
         },
       },
     } as never
-    await expect(verifier.internalOrRole(req)).resolves.toMatchObject({
-      credentials: { type: 'role' },
-    })
     await expect(verifier.internal(req)).rejects.toThrow()
   })
 })
