@@ -1,5 +1,42 @@
 # @atproto/oauth-client
 
+## 0.10.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @atproto/xrpc@0.8.23
+
+## 0.10.1
+
+### Patch Changes
+
+- [#6112](https://github.com/bluesky-social/atproto/pull/6112) [`d0dc7d3`](https://github.com/bluesky-social/atproto/commit/d0dc7d3174d9443836b820c2c25f6e7af9a8cb3e) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Drop dependency on `core-js`
+- Updated dependencies [[`aff3451`](https://github.com/bluesky-social/atproto/commit/aff3451f3199cf985ede07c56159dd8c0d9dc65d)]:
+  - @atproto/oauth-types@0.9.0
+  - @atproto/oauth-resolver@0.0.7
+
+## 0.10.0
+
+### Minor Changes
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - A malformed stored session, which used to surface as a `TypeError` from `OAuthClient.restore()` or an `OAuthSession`, is now deleted from the session store and reported as a `TokenInvalidError`. Accordingly, `isExpectedSessionError()` no longer matches `TypeError`s, which is also how `fetch` reports a network failure.
+
+### Patch Changes
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Export `AuthMethodUnsatisfiableError`.
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Use `extractJktComponents` from `@atproto/jwk` instead of a local implementation
+- Updated dependencies [[`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838)]:
+  - @atproto/jwk@0.8.0
+  - @atproto/did@0.5.7
+  - @atproto-labs/did-resolver@0.4.0
+  - @atproto-labs/identity-resolver@0.5.0
+  - @atproto/oauth-types@0.8.1
+  - @atproto-labs/handle-resolver@0.4.12
+  - @atproto/oauth-resolver@0.0.6
+  - @atproto/xrpc@0.8.22
+
 ## 0.9.8
 
 ### Patch Changes

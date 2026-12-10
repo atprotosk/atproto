@@ -1,5 +1,52 @@
 # @atproto/lex-server
 
+## 0.3.4
+
+### Patch Changes
+
+- [#4856](https://github.com/bluesky-social/atproto/pull/4856) [`f1a620d`](https://github.com/bluesky-social/atproto/commit/f1a620d0fcffad8ec3c16ed2c5e3367abdcf8ecb) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Parse JSON payloads stored or received as bytes with `lexParseJsonBytes`.
+
+- [#6132](https://github.com/bluesky-social/atproto/pull/6132) [`971738c`](https://github.com/bluesky-social/atproto/commit/971738cff1d2d1a18292e24cb173c2918d65b859) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Respond with 400 `InvalidRequest` instead of 500 to JSON request bodies that cannot be parsed.
+- Updated dependencies [[`f1a620d`](https://github.com/bluesky-social/atproto/commit/f1a620d0fcffad8ec3c16ed2c5e3367abdcf8ecb), [`f1a620d`](https://github.com/bluesky-social/atproto/commit/f1a620d0fcffad8ec3c16ed2c5e3367abdcf8ecb), [`f1a620d`](https://github.com/bluesky-social/atproto/commit/f1a620d0fcffad8ec3c16ed2c5e3367abdcf8ecb), [`f1a620d`](https://github.com/bluesky-social/atproto/commit/f1a620d0fcffad8ec3c16ed2c5e3367abdcf8ecb), [`f1a620d`](https://github.com/bluesky-social/atproto/commit/f1a620d0fcffad8ec3c16ed2c5e3367abdcf8ecb), [`f1a620d`](https://github.com/bluesky-social/atproto/commit/f1a620d0fcffad8ec3c16ed2c5e3367abdcf8ecb)]:
+  - @atproto/lex-data@0.1.12
+  - @atproto/lex-json@0.2.0
+  - @atproto/lex-rpc@0.3.3
+  - @atproto/lex-cbor@0.1.12
+  - @atproto/lex-schema@0.4.1
+
+## 0.3.3
+
+### Patch Changes
+
+- Updated dependencies [[`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838)]:
+  - @atproto/crypto@0.5.9
+  - @atproto/did@0.5.7
+  - @atproto-labs/did-resolver@0.4.0
+  - @atproto/lex-schema@0.4.0
+  - @atproto/lex-rpc@0.3.2
+
+## 0.3.2
+
+### Patch Changes
+
+- [#6055](https://github.com/bluesky-social/atproto/pull/6055) [`3d7a1a6`](https://github.com/bluesky-social/atproto/commit/3d7a1a6eed43878e0ad52015a22706733eda5678) Thanks [@matthieusieben](https://github.com/matthieusieben)! - On Node.js, a request upgraded to a WebSocket now has a 101 `statusCode` on its `ServerResponse` once the handshake completes. HTTP server metrics, which read it when the response closes, no longer report subscriptions as 200 responses lasting the whole connection.
+
+## 0.3.1
+
+### Patch Changes
+
+- [#6035](https://github.com/bluesky-social/atproto/pull/6035) [`813ad0c`](https://github.com/bluesky-social/atproto/commit/813ad0c29a0423aaeb6e9fcc7271019d3f942c53) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Add `onHealthCheckError` option, called with a `LexServerError` when the `healthCheck` handler throws a server error (5xx)
+
+- [#6035](https://github.com/bluesky-social/atproto/pull/6035) [`813ad0c`](https://github.com/bluesky-social/atproto/commit/813ad0c29a0423aaeb6e9fcc7271019d3f942c53) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Accept `HEAD` requests on `/xrpc/_health`, pass the `ConnectionInfo` to the `healthCheck` handler, and set `cache-control: max-age=5` on its response
+
+- [#6040](https://github.com/bluesky-social/atproto/pull/6040) [`2fdc0de`](https://github.com/bluesky-social/atproto/commit/2fdc0ded580ff56b7c1c24926234ef98ce7da3d7) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Detect request aborts with `isCausedBySignal` from `@atproto/lex-rpc`: an error that is a non-`Error` abort reason, or that has the abort reason deeper in its cause chain, now produces a 499 and is not reported to `onHandlerError` or `onSocketError`
+
+- [#6035](https://github.com/bluesky-social/atproto/pull/6035) [`813ad0c`](https://github.com/bluesky-social/atproto/commit/813ad0c29a0423aaeb6e9fcc7271019d3f942c53) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Export `invalidRequestResponse(message, status = 400, headers?)` helper, which builds an XRPC `InvalidRequest` JSON error `Response`
+
+- [#6035](https://github.com/bluesky-social/atproto/pull/6035) [`813ad0c`](https://github.com/bluesky-social/atproto/commit/813ad0c29a0423aaeb6e9fcc7271019d3f942c53) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Properly handle error thrown from the healthCheck function
+- Updated dependencies [[`2fdc0de`](https://github.com/bluesky-social/atproto/commit/2fdc0ded580ff56b7c1c24926234ef98ce7da3d7), [`6a61eaf`](https://github.com/bluesky-social/atproto/commit/6a61eafd85b32fcefa37f327b2a51b7f923692ac)]:
+  - @atproto/lex-rpc@0.3.1
+
 ## 0.3.0
 
 ### Minor Changes

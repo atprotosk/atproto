@@ -1,7 +1,7 @@
 import { once } from 'node:events'
 import type { AddressInfo } from 'node:net'
 import { scheduler } from 'node:timers/promises'
-import { assert, describe, expect, it, vi } from 'vitest'
+import { assert, describe, expect, it, test, vi } from 'vitest'
 import { WebSocket } from 'ws'
 import { decodeAll } from '@atproto/lex-cbor'
 import { buildAgent, xrpc } from '@atproto/lex-client'
@@ -11,6 +11,7 @@ import { LexError, LexServerAuthError, LexServerError } from './errors.js'
 import {
   type ConnectionInfo,
   type HandlerErrorHook,
+  type HealthCheckErrorHook,
   type HealthCheckHandler,
   LexRouter,
   type LexRouterAuth,
@@ -669,10 +670,24 @@ describe('Routing', () => {
       const request = new Request('https://example.com/xrpc/_health')
       const response = await router.fetch(request)
 
-      expect(healthCheck).toHaveBeenCalledWith(request)
+      expect(healthCheck).toHaveBeenCalledWith(request, undefined)
       expect(response.status).toBe(200)
       expect(await response.json()).toEqual({ status: 'ok', version: '1.0.0' })
     })
+
+    it.each(['GET', 'HEAD'])(
+      'responds to %s requests with a cache-control header',
+      async (method) => {
+        const router = new LexRouter()
+        const request = new Request('https://example.com/xrpc/_health', {
+          method,
+        })
+        const response = await router.fetch(request)
+
+        expect(response.status).toBe(200)
+        expect(response.headers.get('cache-control')).toBe('max-age=5')
+      },
+    )
 
     it('returns 405 for non-GET requests', async () => {
       const router = new LexRouter()
@@ -712,6 +727,128 @@ describe('Routing', () => {
 
       expect(healthCheck).not.toHaveBeenCalled()
       expect(response.status).toBe(400)
+    })
+
+    it('returns 500 InternalServerError when healthCheck throws', async () => {
+      const router = new LexRouter({
+        healthCheck: () => {
+          throw new Error('database unreachable')
+        },
+      })
+      const request = new Request('https://example.com/xrpc/_health')
+      const response = await router.fetch(request)
+
+      expect(response.status).toBe(500)
+      expect(await response.json()).toEqual({
+        error: 'InternalServerError',
+        message: 'An internal error occurred',
+      })
+    })
+
+    it('returns the LexServerError thrown by healthCheck', async () => {
+      const router = new LexRouter({
+        healthCheck: () => {
+          throw new LexServerError(503, {
+            error: 'ServiceUnavailable',
+            message: 'Draining',
+          })
+        },
+      })
+      const request = new Request('https://example.com/xrpc/_health')
+      const response = await router.fetch(request)
+
+      expect(response.status).toBe(503)
+      expect(await response.json()).toEqual({
+        error: 'ServiceUnavailable',
+        message: 'Draining',
+      })
+    })
+
+    it('onHealthCheckError receives LexServerError', async () => {
+      const cause = new Error('database unreachable')
+      const onHealthCheckError = vi.fn<HealthCheckErrorHook>()
+      const router = new LexRouter({
+        healthCheck: () => {
+          throw cause
+        },
+        onHealthCheckError,
+      })
+
+      const request = new Request('https://example.com/xrpc/_health')
+      const connection: ConnectionInfo = {
+        completed: Promise.resolve(),
+        remoteAddr: { hostname: '127.0.0.1', port: 3000, transport: 'tcp' },
+      }
+      const response = await router.fetch(request, connection)
+
+      expect(response.status).toBe(500)
+      expect(onHealthCheckError).toHaveBeenCalledTimes(1)
+      const ctx = onHealthCheckError.mock.calls[0][0]
+      expect(ctx.error).toBeInstanceOf(LexServerError)
+      expect(ctx.error.status).toBe(500)
+      expect(ctx.error.cause).toBe(cause)
+      expect(ctx.request).toBe(request)
+      expect(ctx.connection).toBe(connection)
+    })
+
+    it.each([400, 404, 429])(
+      'does not call onHealthCheckError for a thrown %i LexServerError',
+      async (status) => {
+        const onHealthCheckError = vi.fn<HealthCheckErrorHook>()
+        const router = new LexRouter({
+          healthCheck: () => {
+            throw new LexServerError(status, { error: 'TestError' })
+          },
+          onHealthCheckError,
+        })
+
+        const request = new Request('https://example.com/xrpc/_health')
+        const response = await router.fetch(request)
+
+        expect(response.status).toBe(status)
+        expect(onHealthCheckError).not.toHaveBeenCalled()
+      },
+    )
+
+    it.each([500, 503])(
+      'calls onHealthCheckError for a thrown %i LexServerError',
+      async (status) => {
+        const onHealthCheckError = vi.fn<HealthCheckErrorHook>()
+        const error = new LexServerError(status, { error: 'TestError' })
+        const router = new LexRouter({
+          healthCheck: () => {
+            throw error
+          },
+          onHealthCheckError,
+        })
+
+        const request = new Request('https://example.com/xrpc/_health')
+        const response = await router.fetch(request)
+
+        expect(response.status).toBe(status)
+        expect(onHealthCheckError).toHaveBeenCalledTimes(1)
+        expect(onHealthCheckError.mock.calls[0][0].error).toBe(error)
+      },
+    )
+
+    it('does not call onHealthCheckError when the request is aborted', async () => {
+      const onHealthCheckError = vi.fn<HealthCheckErrorHook>()
+      const controller = new AbortController()
+      const request = new Request('https://example.com/xrpc/_health', {
+        signal: controller.signal,
+      })
+      const router = new LexRouter({
+        healthCheck: (req) => {
+          controller.abort()
+          throw req.signal.reason
+        },
+        onHealthCheckError,
+      })
+
+      const response = await router.fetch(request)
+
+      expect(response.status).toBe(499)
+      expect(onHealthCheckError).not.toHaveBeenCalled()
     })
   })
 
@@ -1024,6 +1161,72 @@ describe('Routing', () => {
       expect(response.status).toBe(499)
       const data = await response.json()
       expect(data.error).toBe('RequestAborted')
+    })
+
+    it.each(['Client disconnected', { code: 'ECONNRESET' }])(
+      'returns 499 for a non-Error abort reason (%j)',
+      async (reason) => {
+        const onHandlerError = vi.fn<HandlerErrorHook>()
+        const controller = new AbortController()
+        controller.abort(reason)
+
+        const router = new LexRouter({ onHandlerError })
+        router.add(io.example.status, async ({ signal }) => {
+          throw signal.reason
+        })
+
+        const request = new Request(
+          'https://example.com/xrpc/io.example.status',
+          { signal: controller.signal },
+        )
+        const response = await router.fetch(request)
+
+        expect(response.status).toBe(499)
+        expect(onHandlerError).not.toHaveBeenCalled()
+      },
+    )
+
+    it('returns 499 when the abort reason is deeper in the cause chain', async () => {
+      const onHandlerError = vi.fn<HandlerErrorHook>()
+      const controller = new AbortController()
+      const reason = new Error('Client disconnected')
+      controller.abort(reason)
+
+      const router = new LexRouter({ onHandlerError })
+      router.add(io.example.status, async () => {
+        throw new Error('outer', {
+          cause: new Error('inner', { cause: reason }),
+        })
+      })
+
+      const request = new Request(
+        'https://example.com/xrpc/io.example.status',
+        { signal: controller.signal },
+      )
+      const response = await router.fetch(request)
+
+      expect(response.status).toBe(499)
+      expect(onHandlerError).not.toHaveBeenCalled()
+    })
+
+    it('does not treat a null abort reason as an abort', async () => {
+      const onHandlerError = vi.fn<HandlerErrorHook>()
+      const controller = new AbortController()
+      controller.abort(null)
+
+      const router = new LexRouter({ onHandlerError })
+      router.add(io.example.status, async ({ signal }) => {
+        throw signal.reason
+      })
+
+      const request = new Request(
+        'https://example.com/xrpc/io.example.status',
+        { signal: controller.signal },
+      )
+      const response = await router.fetch(request)
+
+      expect(response.status).toBe(500)
+      expect(onHandlerError).toHaveBeenCalledTimes(1)
     })
   })
 })
@@ -1723,6 +1926,45 @@ describe('Body Handling', () => {
       const data = await response.json()
       expect(data.message).toContain('foo')
     })
+
+    test.each([
+      {
+        note: 'malformed JSON',
+        body: '{"foo": "hello"',
+        message: expect.stringContaining('JSON'),
+      },
+      {
+        note: 'JSON rejected by lex-json',
+        body: '{"__proto__": {}}',
+        message: 'Forbidden "__proto__" key',
+      },
+    ])(
+      'rejects a body that cannot be parsed: $note',
+      async ({ body, message }) => {
+        const onHandlerError = vi.fn<HandlerErrorHook>()
+        const router = new LexRouter({ onHandlerError }).add(
+          io.example.validationTest,
+          handler,
+        )
+
+        const request = new Request(
+          'https://example.com/xrpc/io.example.validationTest',
+          {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body,
+          },
+        )
+        const response = await router.fetch(request)
+
+        expect(response.status).toBe(400)
+        expect(await response.json()).toEqual({
+          error: 'InvalidRequest',
+          message,
+        })
+        expect(onHandlerError).not.toHaveBeenCalled()
+      },
+    )
 
     it('rejects wrong content-type', async () => {
       const request = new Request(

@@ -1,5 +1,27 @@
 # @atproto/lex-document
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [[`f1a620d`](https://github.com/bluesky-social/atproto/commit/f1a620d0fcffad8ec3c16ed2c5e3367abdcf8ecb), [`f1a620d`](https://github.com/bluesky-social/atproto/commit/f1a620d0fcffad8ec3c16ed2c5e3367abdcf8ecb)]:
+  - @atproto/lex-data@0.1.12
+  - @atproto/lex-schema@0.4.1
+
+## 0.2.0
+
+### Minor Changes
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Support `space` definitions in lexicon documents (`lexiconSpaceSchema`, `LexiconSpace`, `lexiconSpaceKeySchema`, `LexiconSpaceKey`): a main definition with a `key`, the recommended `collections`, and an optional `title` (with `title:lang`) and `description`. `LexiconSchemaBuilder` builds them as `l.Space`, whose collections reference the built record schemas, and fails if one of them is not a record.
+  
+  **Breaking:** `MainLexiconDefinition` and the schemas returned by `LexiconSchemaBuilder.buildAll()` now include `space` definitions, which code that switches on a definition's `type` must handle.
+
+### Patch Changes
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - String definitions accept the `space-ref` format.
+- Updated dependencies [[`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838)]:
+  - @atproto/lex-schema@0.4.0
+
 ## 0.1.19
 
 ### Patch Changes

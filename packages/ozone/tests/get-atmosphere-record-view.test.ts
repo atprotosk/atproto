@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { jest } from '@jest/globals'
-import { ADMIN_PASSWORD, TestNetwork } from '@atproto/dev-env'
+import { describe, expect, vi } from 'vitest'
+import { ADMIN_PASSWORD } from '@atproto/dev-env'
 import { Client } from '@atproto/lex-client'
 import { verifyJwt } from '@atproto/xrpc-server'
 import { app } from '../src/lexicons/index.js'
 import { LABELER_HEADER_NAME } from '../src/util.js'
+import { ozoneTest } from './_fixtures.js'
 
 const schema = app.bsky.unspecced.getAtmosphereRecordView
 const uri = 'at://did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/site.standard.document/test'
@@ -19,23 +20,14 @@ const output: app.bsky.unspecced.getAtmosphereRecordView.$OutputBody = {
   associatedRecords: [{ title: 'Reported article', textContent: 'Full text' }],
 }
 
+const it = ozoneTest
+
 describe('get Atmosphere record views through Ozone', () => {
-  let network: TestNetwork
-  let client: Client
-
-  beforeAll(async () => {
-    network = await TestNetwork.create({
-      dbPostgresSchema: 'ozone_get_atmosphere_record_view',
-    })
-    client = new Client(network.ozone.url)
-  })
-
-  afterAll(async () => {
-    await network?.close()
-  })
-
-  it('forwards the CID and labelers using method-scoped Ozone credentials', async () => {
-    using upstream = jest
+  it('forwards the CID and labelers using method-scoped Ozone credentials', async ({
+    network,
+  }) => {
+    const client = new Client(network.ozone.url)
+    using upstream = vi
       .spyOn(network.ozone.ctx.appviewClient, 'call')
       .mockResolvedValue(output)
     const incomingAuth = await network.ozone.modHeaders(schema.$lxm)
@@ -78,8 +70,9 @@ describe('get Atmosphere record views through Ozone', () => {
     )
   })
 
-  it('allows the admin token', async () => {
-    using upstream = jest
+  it('allows the admin token', async ({ network }) => {
+    const client = new Client(network.ozone.url)
+    using upstream = vi
       .spyOn(network.ozone.ctx.appviewClient, 'call')
       .mockResolvedValue(output)
     const authorization = `Basic ${Buffer.from(`admin:${ADMIN_PASSWORD}`).toString('base64')}`
@@ -96,11 +89,9 @@ describe('get Atmosphere record views through Ozone', () => {
     expect(upstream).toHaveBeenCalledTimes(1)
   })
 
-  it('reaches AppView with moderation visibility', async () => {
-    using hydrateContext = jest.spyOn(
-      network.bsky.ctx.hydrator,
-      'createContext',
-    )
+  it('reaches AppView with moderation visibility', async ({ network }) => {
+    const client = new Client(network.ozone.url)
+    using hydrateContext = vi.spyOn(network.bsky.ctx.hydrator, 'createContext')
 
     const result = await client.call(
       schema,
@@ -120,8 +111,11 @@ describe('get Atmosphere record views through Ozone', () => {
     )
   })
 
-  it('rejects unauthenticated requests before calling AppView', async () => {
-    using upstream = jest.spyOn(network.ozone.ctx.appviewClient, 'call')
+  it('rejects unauthenticated requests before calling AppView', async ({
+    network,
+  }) => {
+    const client = new Client(network.ozone.url)
+    using upstream = vi.spyOn(network.ozone.ctx.appviewClient, 'call')
 
     await expect(client.call(schema, { uri })).rejects.toMatchObject({
       status: 401,

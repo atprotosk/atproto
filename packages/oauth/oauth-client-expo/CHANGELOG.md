@@ -1,5 +1,36 @@
 # @atproto/oauth-client-expo
 
+## 0.2.20
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @atproto/oauth-client@0.10.2
+  - @atproto/oauth-client-browser@0.5.22
+
+## 0.2.19
+
+### Patch Changes
+
+- Updated dependencies [[`d0dc7d3`](https://github.com/bluesky-social/atproto/commit/d0dc7d3174d9443836b820c2c25f6e7af9a8cb3e)]:
+  - @atproto/oauth-client@0.10.1
+  - @atproto/oauth-client-browser@0.5.21
+
+## 0.2.18
+
+### Patch Changes
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Implement `deriveJwkThumbprint()` on the native DPoP key (`sha256` only).
+- Updated dependencies [[`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838)]:
+  - @atproto/oauth-client@0.10.0
+  - @atproto/oauth-client-browser@0.5.20
+
+## 0.2.17
+
+### Patch Changes
+
+- [#5978](https://github.com/bluesky-social/atproto/pull/5978) [`665c90c`](https://github.com/bluesky-social/atproto/commit/665c90c82545af323d9334a480074b31eb5d51d7) Thanks [@Till3005](https://github.com/Till3005)! - Fix `ExpoOAuthClient` failing to resolve in Metro by importing `./expo-oauth-client` without an extension so platform-specific builds (`.native.js`/`.web.js`) are used.
+
 ## 0.2.16
 
 ### Patch Changes

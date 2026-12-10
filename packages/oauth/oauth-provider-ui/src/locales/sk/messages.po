@@ -1621,3 +1621,128 @@ msgstr "Vaše používateľské meno bolo zmenené."
 #: src/components/forms/fields/new-handle-field.tsx
 msgid "yourname"
 msgstr "tvojemeno"
+
+#: src/components/utils/scope-description.tsx
+msgid "+{more} more"
+msgstr "A ďalšie ({more})"
+
+#: src/components/utils/scope-description.tsx
+msgid "<0/> spaces"
+msgstr "Priestory typu <0/>"
+
+#: src/components/utils/scope-description.tsx
+msgid "<0/> spaces on <1/>"
+msgstr "Priestory typu <0/> pod správou <1/>"
+
+#: src/components/utils/scope-description.tsx
+msgid "<0/> spaces you own"
+msgstr "Vaše priestory typu <0/>"
+
+#: src/components/utils/scope-description.tsx
+msgid "<0>Create</0> spaces."
+msgstr "<0>Vytvárať</0> priestory."
+
+#: src/components/utils/scope-description.tsx
+msgid "<0>Delete</0> spaces."
+msgstr "<0>Odstraňovať</0> priestory."
+
+#: src/components/utils/scope-description.tsx
+msgid "<0>Update</0> spaces: change their settings and members."
+msgstr "<0>Upravovať</0> nastavenia priestorov a ich členstvo."
+
+#: src/components/utils/scope-description.tsx
+msgid "All <0/> spaces"
+msgstr "Všetky priestory typu <0/>"
+
+#: src/components/utils/scope-description.tsx
+msgid "All spaces"
+msgstr "Všetky priestory"
+
+#: src/components/utils/scope-description.tsx
+msgid "All spaces on <0/>"
+msgstr "Všetky priestory pod správou <0/>"
+
+#: src/components/utils/scope-description.tsx
+msgid "All spaces on the network"
+msgstr "Všetky priestory v sieti"
+
+#: src/components/utils/scope-description.tsx
+msgid "All spaces you own"
+msgstr "Všetky priestory, ktoré vlastníte"
+
+#: src/components/utils/scope-description.tsx
+msgid "Could permanently break or steal your account"
+msgstr "Môže trvalo znefunkčniť váš účet alebo nad ním prevziať kontrolu"
+
+#: src/components/utils/scope-description.tsx
+msgid "DID: <0>{authority}</0>"
+msgstr "DID: <0>{authority}</0>"
+
+#: src/components/utils/scope-description.tsx
+msgid "Every space and all of your personal data"
+msgstr "Všetky priestory a všetky vaše osobné údaje"
+
+#: src/components/consent-form.tsx
+msgid "I agree to the {links}"
+msgstr "Súhlasím s týmito dokumentmi: {links}"
+
+#: src/components/consent-form.tsx
+msgid "I trust this app with sensitive access to my account"
+msgstr "Dôverujem tejto aplikácii a súhlasím s tým, aby získala citlivý prístup k môjmu účtu"
+
+#: src/components/utils/scope-description.tsx
+msgctxt "SpaceAccess"
+msgid "Manage"
+msgstr "Spravovať"
+
+#: src/components/utils/scope-description.tsx
+msgctxt "SpaceAccess"
+msgid "No access"
+msgstr "Bez prístupu"
+
+#: src/components/utils/scope-description.tsx
+msgid "No access."
+msgstr "Bez prístupu."
+
+#: src/components/utils/scope-description.tsx
+msgctxt "SpaceAccess"
+msgid "Read"
+msgstr "Čítať"
+
+#: src/components/utils/scope-description.tsx
+msgid "Read only your own data."
+msgstr "Čítať iba vaše vlastné údaje."
+
+#: src/components/utils/scope-description.tsx
+msgctxt "SpaceAccess"
+msgid "Read own data"
+msgstr "Čítať vaše údaje"
+
+#: src/components/utils/scope-description.tsx
+msgid "Read-only access."
+msgstr "Prístup iba na čítanie."
+
+#: src/components/utils/scope-description.tsx
+msgid "Share email"
+msgstr "Zdieľať e-mailovú adresu"
+
+#: src/components/utils/scope-description.tsx
+msgid "Spaces"
+msgstr "Priestory"
+
+#: src/components/utils/scope-description.tsx
+msgid "Spaces (such as group chats, forums, or shared albums) hold data that's only visible to their members. The application requests the following access:"
+msgstr "Údaje v priestoroch, ako sú skupinové konverzácie, fóra alebo zdieľané albumy, vidia iba ich členovia. Aplikácia žiada o tieto oprávnenia:"
+
+#: src/components/utils/scope-description.tsx
+msgid "Spaces can hold personal data"
+msgstr "Priestory môžu obsahovať osobné údaje"
+
+#: src/components/utils/scope-description.tsx
+msgid "Spaces on <0/>"
+msgstr "Priestory pod správou <0/>"
+
+#: src/components/utils/scope-description.tsx
+msgctxt "SpaceAccess"
+msgid "Write"
+msgstr "Zapisovať"

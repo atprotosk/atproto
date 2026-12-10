@@ -1,5 +1,38 @@
 # @atproto/oauth-provider-ui
 
+## 0.11.6
+
+### Patch Changes
+
+- [#6101](https://github.com/bluesky-social/atproto/pull/6101) [`08fef4a`](https://github.com/bluesky-social/atproto/commit/08fef4a933d779ccc9529c9958b8648cd86ff1ff) Thanks [@dholms](https://github.com/dholms)! - Show how sensitive each permission is on the consent screen's permission row itself, on one scale (default, caution, danger), instead of in separate warning boxes below the list. Full control over the account's identity is now marked as dangerous alongside access to every space. Any dangerous permission asks for a single "I trust this app with sensitive access to my account" acknowledgment, which disables Authorize until ticked, the same way the terms do. The email permission is now a switch, and space access badges are neutral.
+
+## 0.11.5
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @atproto/oauth-provider-api@0.12.4
+
+## 0.11.4
+
+### Patch Changes
+
+- [#6090](https://github.com/bluesky-social/atproto/pull/6090) [`77395dc`](https://github.com/bluesky-social/atproto/commit/77395dc155ea14226fc4391e42bbea0f145ee400) Thanks [@dholms](https://github.com/dholms)! - Add the optional `getAuthorizationTerms` hook, which lists terms (e.g. a terms of service and a privacy policy) an account must agree to before authorizing a request. The consent screen loads them through the new `/consent-terms` endpoint and shows a checkbox for each, keeping "Authorize" disabled until all are ticked. `/consent` takes the ids of the accepted terms in `acceptedTerms`, and `onAuthorized` receives those of the listed terms the user ticked as `acceptedTerms`. Acceptance is not enforced: a consent missing some terms still goes through, and a failing hook is logged and asks for nothing. Without the hook, nothing changes.
+- Updated dependencies [[`77395dc`](https://github.com/bluesky-social/atproto/commit/77395dc155ea14226fc4391e42bbea0f145ee400)]:
+  - @atproto/oauth-provider-api@0.12.3
+
+## 0.11.3
+
+### Patch Changes
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Describe `space:` scopes on the consent screen (including those granted through `include:` permission sets) and in the account page's app details:
+  
+  - Each space type is named by its declaration's `title` (or its NSID), and each authority by its verified handle (shown as `handle.invalid` when it could not be verified, and by DID on the account page), along with the read, write and manage (create, update, delete spaces) access requested.
+  - The consent screen rates space access by how far it reaches. Spaces of one named authority are informational. Spaces of one type under any authority, or owned by the user (including a grant naming the user's own DID), get a cautionary notice. Every space on the network warns loudly and must be acknowledged before authorizing. Space access carried by an `include:` permission set is described in the set's card and does not warn.
+  - The `AuthorizeData` hydration data carries `spaces` and `spaceHandles` (new `Space`, `Spaces` and `SpaceHandles` types).
+- Updated dependencies []:
+  - @atproto/oauth-provider-api@0.12.2
+
 ## 0.11.2
 
 ### Patch Changes

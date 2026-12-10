@@ -1,19 +1,22 @@
 import { once } from 'node:events'
+import {
+  type IncomingMessage,
+  type ServerResponse,
+  request as httpRequest,
+} from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { scheduler } from 'node:timers/promises'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { WebSocket } from 'ws'
 import { type Server, serve, upgradeWebSocket } from './nodejs.js'
 
 const urlOf = (server: Server) =>
   `http://localhost:${(server.address() as AddressInfo).port}`
 
-describe('Node.js RequestListener', () => {
-  let server: Server
-  let address: string
-
-  beforeAll(async () => {
-    server = await serve(async (request) => {
+const it = test
+  // Serves /hello, /throw, /echo, and 404s anything else
+  .extend('address', { scope: 'file' }, async ({}, { onCleanup }) => {
+    const server = await serve(async (request) => {
       const { pathname } = new URL(request.url)
       if (pathname === '/hello') {
         return new Response('Hello, world!', {
@@ -30,36 +33,33 @@ describe('Node.js RequestListener', () => {
       }
       return new Response('Not Found', { status: 404 })
     })
-    const { port } = server.address() as AddressInfo
-    address = `http://localhost:${port}`
+    onCleanup(() => server[Symbol.asyncDispose]())
+    return urlOf(server)
   })
 
-  afterAll(async () => {
-    await server.terminate()
-  })
-
-  it('should respond with Hello, world! on /hello', async () => {
+describe('Node.js RequestListener', () => {
+  it('should respond with Hello, world! on /hello', async ({ address }) => {
     const res = await fetch(new URL(`/hello`, address))
     const text = await res.text()
     expect(res.status).toBe(200)
     expect(text).toBe('Hello, world!')
   })
 
-  it('should respond with Not Found on unknown path', async () => {
+  it('should respond with Not Found on unknown path', async ({ address }) => {
     const res = await fetch(new URL(`/unknown`, address))
     const text = await res.text()
     expect(res.status).toBe(404)
     expect(text).toBe('Not Found')
   })
 
-  it('should handle thrown errors and respond with 500', async () => {
+  it('should respond with 500 when throwing errors', async ({ address }) => {
     const res = await fetch(new URL(`/throw`, address))
     const text = await res.text()
     expect(res.status).toBe(500)
     expect(text).toBe('Internal Server Error')
   })
 
-  it('should handle streaming bodies', async () => {
+  it('should handle streaming bodies', async ({ address }) => {
     const totalSize = 1024 * 1024
     const consumerSize = 42 * 1024
 
@@ -98,7 +98,7 @@ describe('Node.js RequestListener', () => {
     expect(sentBytes).toBeLessThan(totalSize)
   })
 
-  it('should echo back request body on /echo', async () => {
+  it('should echo back request body on /echo', async ({ address }) => {
     const body = `Echo this back`
     const res = await fetch(new URL(`/echo`, address), {
       method: 'POST',
@@ -273,5 +273,58 @@ describe('terminate()', () => {
     await terminated
 
     expect((await close)[0]).toBe(1001)
+  })
+})
+
+describe('res.statusCode', () => {
+  // @NOTE HTTP server metrics read the status once the response closes
+  function statusOnClose(server: Server): Promise<number> {
+    return new Promise((resolve) => {
+      server.once('request', (_req: IncomingMessage, res: ServerResponse) => {
+        res.once('close', () => resolve(res.statusCode))
+      })
+    })
+  }
+
+  it('is 101 for an upgraded WebSocket', async () => {
+    await using server = await serve(
+      async (request) => upgradeWebSocket(request).response,
+    )
+    const status = statusOnClose(server)
+
+    const ws = new WebSocket(urlOf(server).replace(/^http/, 'ws'))
+    await once(ws, 'open')
+    ws.close()
+
+    expect(await status).toBe(101)
+  })
+
+  it('is not 101 when the WebSocket handshake is rejected', async () => {
+    await using server = await serve(
+      async (request) => upgradeWebSocket(request).response,
+    )
+    const status = statusOnClose(server)
+
+    // @NOTE Without a Sec-WebSocket-Key, ws answers 400 on the socket itself
+    const req = httpRequest(urlOf(server), {
+      headers: { Connection: 'Upgrade', Upgrade: 'websocket' },
+    }).end()
+    const [res] = (await once(req, 'response')) as [IncomingMessage]
+    res.resume()
+
+    expect(res.statusCode).toBe(400)
+    expect(await status).not.toBe(101)
+  })
+
+  it('is the response status for a regular request', async () => {
+    await using server = await serve(
+      async () => new Response('Not Found', { status: 404 }),
+    )
+    const status = statusOnClose(server)
+
+    const res = await fetch(urlOf(server))
+    await res.text()
+
+    expect(await status).toBe(404)
   })
 })
