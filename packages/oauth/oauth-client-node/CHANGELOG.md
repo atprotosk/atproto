@@ -1,5 +1,41 @@
 # @atproto/oauth-client-node
 
+## 0.5.25
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @atproto/oauth-client@0.10.2
+
+## 0.5.24
+
+### Patch Changes
+
+- Updated dependencies [[`d0dc7d3`](https://github.com/bluesky-social/atproto/commit/d0dc7d3174d9443836b820c2c25f6e7af9a8cb3e), [`aff3451`](https://github.com/bluesky-social/atproto/commit/aff3451f3199cf985ede07c56159dd8c0d9dc65d)]:
+  - @atproto/oauth-client@0.10.1
+  - @atproto/oauth-types@0.9.0
+
+## 0.5.23
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @atproto-labs/handle-resolver-node@0.2.21
+
+## 0.5.22
+
+### Patch Changes
+
+- Updated dependencies [[`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838)]:
+  - @atproto/jwk@0.8.0
+  - @atproto/jwk-jose@0.2.5
+  - @atproto/did@0.5.7
+  - @atproto-labs/did-resolver@0.4.0
+  - @atproto-labs/handle-resolver-node@0.2.20
+  - @atproto/oauth-client@0.10.0
+  - @atproto/jwk-webcrypto@0.3.5
+  - @atproto/oauth-types@0.8.1
+
 ## 0.5.21
 
 ### Patch Changes

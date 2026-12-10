@@ -1,4 +1,5 @@
 import { mapDefined, noUndefinedVals } from '@atproto/common'
+import type { AtUriString } from '@atproto/lex-schema'
 import {
   ForbiddenError,
   MethodNotImplementedError,
@@ -9,6 +10,7 @@ import { app, site, social } from '../../../../lexicons/index.js'
 import { getAtprotoPassthroughHeaders } from '../../../../util/headers.js'
 import { recordUriOf } from '../../../../util/uris.js'
 import { resHeaders } from '../../../util.js'
+import { isAtmosphereContentVisible } from './atmosphere-visibility.js'
 
 export default function (server: Server, ctx: AppContext) {
   server.add(app.bsky.unspecced.getAtmosphereRecommendedActivity, {
@@ -47,34 +49,48 @@ export default function (server: Server, ctx: AppContext) {
           validateResponse: true,
         },
       )
-      const uris = [
-        ...new Set(
-          mapDefined(
-            recommendations.items.slice(0, params.limit),
-            ({ uri }) =>
-              recordUriOf(uri, site.standard.document.$type) ??
-              recordUriOf(uri, social.grain.gallery.$type),
-          ),
-        ),
-      ]
+      // @NOTE Mixed Activity only includes the kinds listed here, independent
+      // of what Iris or getAtmosphereRecommendations support.
+      const feedContexts = new Map<AtUriString, string | undefined>()
+      for (const { uri, feedContext } of recommendations.items.slice(
+        0,
+        params.limit,
+      )) {
+        const recordUri =
+          recordUriOf(uri, site.standard.document.$type) ??
+          recordUriOf(uri, social.grain.gallery.$type)
+        if (recordUri && !feedContexts.has(recordUri)) {
+          feedContexts.set(recordUri, feedContext)
+        }
+      }
+      const uris = [...feedContexts.keys()]
       const state = await ctx.hydrator.hydrateEmbedExternalViewFromUris(
         uris,
         hydrateCtx,
         { hydration: 'basic', knownInteractors: true },
       )
       const items = mapDefined(uris, (uri) => {
+        if (!isAtmosphereContentVisible(ctx.views, uri, state)) return
         const view = ctx.views.externalRecordView(uri, state)
         if (!view) return
+        const feedContext = feedContexts.get(uri)
         if (app.bsky.embed.external.viewGallery.$isTypeOf(view)) {
-          return view.items.length ? { view } : undefined
+          return view.items.length ? { view, feedContext } : undefined
         }
         return app.bsky.embed.external.viewArticle.$isTypeOf(view)
-          ? { view }
+          ? { view, feedContext }
           : undefined
       })
       return {
         encoding: 'application/json',
-        body: { items, recIdStr: recommendations.recIdStr },
+        body: {
+          items,
+          recIdStr: recommendations.recIdStr,
+          // @NOTE Feedback-only feed for this source; hardcoded to production for now.
+          feedUri:
+            'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/atmosphere-activity',
+          feedDid: 'did:web:discover.bsky.app',
+        },
         headers: resHeaders({ labelers: hydrateCtx.labelers }),
       }
     },

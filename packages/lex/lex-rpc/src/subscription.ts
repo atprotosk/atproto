@@ -1,3 +1,6 @@
+// Must be first (this is the '@atproto/lex-rpc/subscription' entrypoint)
+import './polyfill.js'
+
 import { decodeAll } from '@atproto/lex-cbor'
 import type { LexValue } from '@atproto/lex-data'
 import { isPlainObject } from '@atproto/lex-data'
@@ -15,7 +18,6 @@ import {
   defaultShouldReconnect,
   websocket as wsClientWebsocket,
 } from '@atproto/ws-client'
-import { isCausedBySignal } from './abort.js'
 import {
   type Agent,
   type AgentConfig,
@@ -25,6 +27,9 @@ import {
   buildAgent,
   isAgent,
 } from './agent.js'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { type TransientError, isTransientError } from './errors.js'
+import { isCausedBySignal } from './lib/abort.js'
 import {
   XrpcSubscriptionConnectionError,
   XrpcSubscriptionError,
@@ -34,9 +39,26 @@ import {
   XrpcSubscriptionServerError,
   isRetryableSubscriptionError,
 } from './subscription-errors.js'
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { type TransientError, isTransientError } from './types.js'
 import { type XrpcRequestParamsOptions, xrpcRequestUrl } from './xrpc.js'
+
+// The errors of the connection itself, as `@atproto/ws-client` reports them to
+// a factory's `shouldReconnect`, `onReconnect` and `onError` (alongside the
+// subscription's own, from `./subscription-errors.js`). Re-exported so that
+// they can be told apart without depending on `@atproto/ws-client` directly,
+// which could resolve to another copy than this package's, failing every
+// `instanceof` check.
+export {
+  BufferOverflowError,
+  CloseCode,
+  CloseError,
+  DataModeError,
+  HeartbeatTimeoutError,
+  IdleTimeoutError,
+  SocketError,
+  UnexpectedResponseError,
+  WebSocketClientError,
+  isReconnectableClose,
+} from '@atproto/ws-client'
 
 /**
  * The default reconnect policy of {@link createWebSocketFactory} (and so of

@@ -141,12 +141,13 @@ async function setup(rows: Row[], records: Map<AtUriString, TypedLexMap>) {
   // @NOTE Response validation checks every response against the lexicon.
   const xrpc = createServer([], { validateResponse: true })
   register(xrpc, ctx)
-  const server = createHttpServer(xrpc.router)
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
+  await using stack = new AsyncDisposableStack()
+  const server = stack.use(createHttpServer(xrpc.router))
+  await once(server.listen(0, '127.0.0.1'), 'listening')
   const address = server.address()
   if (!address || typeof address === 'string')
     throw new Error('No HTTP address')
+  const resources = stack.move()
   return {
     muted,
     subscriptions,
@@ -166,7 +167,7 @@ async function setup(rows: Row[], records: Map<AtUriString, TypedLexMap>) {
     },
     async [Symbol.asyncDispose]() {
       scope.mockRestore()
-      await server[Symbol.asyncDispose]()
+      await resources.disposeAsync()
     },
   }
 }
@@ -274,6 +275,52 @@ describe('Atmosphere timeline V2 HTTP endpoint', () => {
         did,
       })),
     )
+  })
+
+  it('returns the three newest distinct hydrated subjects and all visible actor-group activities', async () => {
+    using _clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+    const documents = ['missing', 'first', 'second', 'third', 'fourth'].map(
+      (rkey) => atUri(bob, site.standard.document.$type, rkey),
+    )
+    const recommendations = [0, 1, 1, 2, 3, 4].map((index, i) =>
+      recommendation(alice, documents[index], i),
+    )
+    const records = new Map<AtUriString, TypedLexMap>([
+      ...documents
+        .slice(1)
+        .map((uri, i): [AtUriString, TypedLexMap] => [
+          uri,
+          article('https://bob.example.com', `Article ${i + 1}`),
+        ]),
+      ...recommendations.map(({ uri, record }): [AtUriString, TypedLexMap] => [
+        uri,
+        record,
+      ]),
+    ])
+    await using fixture = await setup(recommendations, records)
+
+    const { status, body } = await fixture.query()
+
+    expect(status).toBe(200)
+    expect(body.cursor).toBeUndefined()
+    expect(body.feed).toMatchObject([
+      {
+        $type: endpoint.activityActorGroup.$type,
+        collection: site.standard.graph.recommend.$type,
+        actor: alice,
+        indexedAt: toDatetimeString(recommendations[1].time),
+        subjects: documents.slice(1, 4).map((uri, i) => ({
+          ref: { uri, cid },
+          view: { title: `Article ${i + 1}` },
+        })),
+        activities: recommendations.slice(1).map(({ uri, time }, i) => ({
+          ref: { uri, cid },
+          indexedAt: toDatetimeString(time),
+          subject: documents[[1, 1, 2, 3, 4][i]],
+        })),
+      },
+    ])
+    expect(body.relatedViews).toMatchObject([{ did: alice }])
   })
   it('omits ended livestreams and keeps live ones standalone', async () => {
     using _clock = vi.spyOn(Date, 'now').mockReturnValue(now)

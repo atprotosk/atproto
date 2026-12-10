@@ -1,5 +1,115 @@
 # @atproto/oauth-provider
 
+## 0.29.2
+
+### Patch Changes
+
+- Updated dependencies [[`08fef4a`](https://github.com/bluesky-social/atproto/commit/08fef4a933d779ccc9529c9958b8648cd86ff1ff)]:
+  - @atproto/oauth-provider-ui@0.11.6
+
+## 0.29.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @atproto/common@0.8.16
+  - @atproto/lex-document@0.2.1
+  - @atproto/lex-resolver@0.4.14
+
+## 0.29.0
+
+### Minor Changes
+
+- [#6120](https://github.com/bluesky-social/atproto/pull/6120) [`aff3451`](https://github.com/bluesky-social/atproto/commit/aff3451f3199cf985ede07c56159dd8c0d9dc65d) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Allow authorization requests passed by value on the authorization endpoint, through the new `metadata.require_pushed_authorization_requests` option
+  
+  PAR remains required by default. Since some clients rely on it, setting `metadata.require_pushed_authorization_requests` to `false` makes `/oauth/authorize` accept authorization requests passed as plain parameters or as a request object (`request=`) again, as it did before [#5798](https://github.com/bluesky-social/atproto/pull/5798), and the server metadata advertise `require_pushed_authorization_requests: false`. When rate limits are configured, these requests are rate limited by the new `authorization-request` policy, keyed on the client ID and the IP address (`clientIpKey`, 50 requests per 5 minutes by default).
+  
+  `OAuthProvider.authorize()` accepts any `OAuthAuthorizationRequestQuery` again, refusing those passed by value with an `invalid_request` error when PAR is required (RFC 9126 §4).
+  
+  **Breaking change**: `RateLimitPolicyName` and `RateLimitContext` gain a member (`'authorization-request'` and `RateLimitAuthorizationContext`, whose `kind` is `'authorization'`), which code handling them exhaustively must account for.
+
+### Patch Changes
+
+- [#6120](https://github.com/bluesky-social/atproto/pull/6120) [`aff3451`](https://github.com/bluesky-social/atproto/commit/aff3451f3199cf985ede07c56159dd8c0d9dc65d) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Validate the `client_id` and `redirect_uri` of authorization requests before their other parameters, and report their errors without redirecting the user (RFC 6749 §4.1.2.1), so that errors are only ever redirected to a registered `redirect_uri`
+- Updated dependencies [[`aff3451`](https://github.com/bluesky-social/atproto/commit/aff3451f3199cf985ede07c56159dd8c0d9dc65d)]:
+  - @atproto/oauth-types@0.9.0
+  - @atproto/oauth-provider-api@0.12.4
+  - @atproto/oauth-provider-ui@0.11.5
+  - @atproto/oauth-resolver@0.0.7
+
+## 0.28.2
+
+### Patch Changes
+
+- Updated dependencies [[`a058087`](https://github.com/bluesky-social/atproto/commit/a0580878772aff01cc24b7ec907f0b221db5ac1c)]:
+  - @atproto-labs/fetch-node@0.6.0
+  - @atproto-labs/handle-resolver-node@0.2.21
+
+## 0.28.1
+
+### Patch Changes
+
+- [#6090](https://github.com/bluesky-social/atproto/pull/6090) [`77395dc`](https://github.com/bluesky-social/atproto/commit/77395dc155ea14226fc4391e42bbea0f145ee400) Thanks [@dholms](https://github.com/dholms)! - Add the optional `getAuthorizationTerms` hook, which lists terms (e.g. a terms of service and a privacy policy) an account must agree to before authorizing a request. The consent screen loads them through the new `/consent-terms` endpoint and shows a checkbox for each, keeping "Authorize" disabled until all are ticked. `/consent` takes the ids of the accepted terms in `acceptedTerms`, and `onAuthorized` receives those of the listed terms the user ticked as `acceptedTerms`. Acceptance is not enforced: a consent missing some terms still goes through, and a failing hook is logged and asks for nothing. Without the hook, nothing changes.
+- Updated dependencies [[`77395dc`](https://github.com/bluesky-social/atproto/commit/77395dc155ea14226fc4391e42bbea0f145ee400)]:
+  - @atproto/oauth-provider-api@0.12.3
+  - @atproto/oauth-provider-ui@0.11.4
+
+## 0.28.0
+
+### Minor Changes
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Add support for atproto spaces related permissions during oauth flows
+
+### Patch Changes
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Export the `HandleResolver` type from `@atproto/oauth-provider/provider`.
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Add `OAuthProvider#identityResolver`, an `AtprotoIdentityResolver` that shares the DID resolver (and its cache) and the handle resolver used for account resolution.
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - The default `lexResolver` resolves `did:plc` lexicon authorities through the configured `plcDirectoryUrl`, rather than always through `https://plc.directory`.
+
+- [#6031](https://github.com/bluesky-social/atproto/pull/6031) [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Support `space:` scopes in authorization requests.
+  
+  - The consent screen receives the declarations of the requested space types, resolved as lexicons, and the verified handles of the space authorities the scopes name, including those carried by `include:` permission sets (`AuthorizationResultAuthorize` gains `spaces` and `spaceHandles`). Only a bare `space:<spaceType>` grant requires its declaration: one that cannot be resolved fails the request with `invalid_scope`. An authority whose handle cannot be verified is left out of `spaceHandles` and shown as `handle.invalid`.
+  - When a token is issued or refreshed, a bare `space:<spaceType>` grant, including one carried by an `include:` permission set, is expanded to the collections its declaration lists, and an `authority` of `self` is resolved to the user's DID.
+- Updated dependencies [[`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838), [`209184e`](https://github.com/bluesky-social/atproto/commit/209184efa72fe60e6374bed5a8e9ad07bf9e0838)]:
+  - @atproto/jwk@0.8.0
+  - @atproto/jwk-jose@0.2.5
+  - @atproto/did@0.5.7
+  - @atproto-labs/did-resolver@0.4.0
+  - @atproto-labs/identity-resolver@0.5.0
+  - @atproto-labs/handle-resolver-node@0.2.20
+  - @atproto/lex-document@0.2.0
+  - @atproto/oauth-scopes@0.6.0
+  - @atproto/oauth-provider-ui@0.11.3
+  - @atproto/syntax@0.8.0
+  - @atproto/lex-resolver@0.4.13
+  - @atproto/oauth-provider-api@0.12.2
+  - @atproto/oauth-types@0.8.1
+  - @atproto/oauth-resolver@0.0.6
+  - @atproto/common@0.8.15
+
+## 0.27.6
+
+### Patch Changes
+
+- Updated dependencies [[`3b56112`](https://github.com/bluesky-social/atproto/commit/3b56112c75f97e9c188acb3c5ccdc3fe8c6a4fc8)]:
+  - @atproto/common@0.8.14
+  - @atproto/lex-resolver@0.4.12
+
+## 0.27.5
+
+### Patch Changes
+
+- [#5981](https://github.com/bluesky-social/atproto/pull/5981) [`32e537e`](https://github.com/bluesky-social/atproto/commit/32e537ed8d6d1b1392c69638affc892209b9d492) Thanks [@devinivy](https://github.com/devinivy)! - Provide the permissions granted by a new token to the `onTokenCreated` hook through its `scope` field. This includes permissions granted through `include:` permission sets.
+
+## 0.27.4
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @atproto/lex-resolver@0.4.11
+
 ## 0.27.3
 
 ### Patch Changes

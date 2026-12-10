@@ -871,7 +871,7 @@ export class Hydrator {
             ),
             ctx,
             {
-              hydration: 'basic',
+              hydration: 'detailed',
               seenRecordKeys: options.externalSeenRecordKeys,
               publicationSubscriptions:
                 options.externalPublicationSubscriptions ??
@@ -2186,7 +2186,11 @@ export class Hydrator {
     })
     const [postState, feedGenState, starterPackState] = await Promise.all([
       this.hydratePosts(
-        [...postUris].map((uri) => ({ uri })),
+        [...postUris]
+          .filter(
+            (uri) => new AtUri(uri).collection === app.bsky.feed.post.$type,
+          )
+          .map((uri) => ({ uri })),
         ctx,
         { posts },
         { skipReplyBlocks: true },

@@ -23,7 +23,7 @@ import {
   createServiceAuthHeaders,
   createServiceJwt,
 } from '@atproto/xrpc-server'
-import { type Fetch, safeFetchWrap } from '@atproto-labs/fetch-node'
+import { type Fetch, createSafeFetch } from '@atproto-labs/fetch-node'
 import { AccountManager } from './account-manager/account-manager.js'
 import { OAuthStore } from './account-manager/oauth-store.js'
 import { ScopeReferenceGetter } from './account-manager/scope-reference-getter.js'
@@ -36,6 +36,7 @@ import {
 } from './auth-verifier.js'
 import { BackgroundQueue } from './background.js'
 import { BskyAppView } from './bsky-app-view.js'
+import { ClientAttestationVerifier } from './client-attestation-verifier.js'
 import {
   type ServerConfig,
   type ServerEnvironment,
@@ -52,7 +53,7 @@ import { ImageUrlBuilder } from './image/image-url-builder.js'
 import { fetchLogger, lexiconResolverLogger, oauthLogger } from './logger.js'
 import { ServerMailer } from './mailer/index.js'
 import { ModerationMailer } from './mailer/moderation.js'
-import { buildProxyAgent } from './pipethrough.js'
+import { buildProxyAgent, safeSystemDnsLookup } from './pipethrough.js'
 import { ProxyLimiter, limiterFetch } from './proxy-limiter.js'
 import { buildOAuthRateLimiterFactory } from './rate-limits.js'
 import {
@@ -62,6 +63,15 @@ import {
 import { getRedisClient } from './redis.js'
 import { FailOpenReplayStore } from './replay-store.js'
 import { Sequencer } from './sequencer/index.js'
+import { SpaceNotifications } from './space-notifications.js'
+import { SpacePolicyManager } from './space-policy/manager.js'
+import { SpacesMigrationProgress } from './spaces-migration/progress.js'
+import { SpacesMigrationPublisher } from './spaces-migration/publisher.js'
+import {
+  type GrantsSpaceAccess,
+  grantsSpaceAccess as defaultGrantsSpaceAccess,
+} from './spaces-migration/scope.js'
+import { SpacesMigrationSweep } from './spaces-migration/sweep.js'
 
 export type AppContextOptions = {
   actorStore: ActorStore
@@ -85,10 +95,25 @@ export type AppContextOptions = {
   proxyAgent: undici.Dispatcher
   appViewProxyAgent?: undici.Dispatcher
   safeFetch: Fetch
+  clientAttestationVerifier: ClientAttestationVerifier
+  spacePolicyManager: SpacePolicyManager
   oauthProvider?: OAuthProvider
   authVerifier: AuthVerifier
   plcRotationKey: crypto.Keypair
   cfg: ServerConfig
+  /**
+   * Whether a token's scope, with permission sets expanded, grants space
+   * access. Injected because nothing does until spaces are served: tests, and
+   * the release that serves spaces, supply it.
+   */
+  grantsSpaceAccess?: GrantsSpaceAccess
+  spacesMigrationProgress: SpacesMigrationProgress
+}
+
+export type SpacesMigrationWorkers = {
+  progress: SpacesMigrationProgress
+  publisher: SpacesMigrationPublisher
+  sweep: SpacesMigrationSweep
 }
 
 export class AppContext implements AsyncDisposable {
@@ -113,10 +138,14 @@ export class AppContext implements AsyncDisposable {
   public proxyAgent: undici.Dispatcher
   public appViewProxyAgent: undici.Dispatcher | undefined
   public safeFetch: Fetch
+  public clientAttestationVerifier: ClientAttestationVerifier
+  public spaceNotifications: SpaceNotifications
+  public spacePolicyManager: SpacePolicyManager
   public authVerifier: AuthVerifier
   public oauthProvider?: OAuthProvider
   public plcRotationKey: crypto.Keypair
   public cfg: ServerConfig
+  public spacesMigration: SpacesMigrationWorkers
 
   constructor(opts: AppContextOptions) {
     this.actorStore = opts.actorStore
@@ -140,10 +169,32 @@ export class AppContext implements AsyncDisposable {
     this.proxyAgent = opts.proxyAgent
     this.appViewProxyAgent = opts.appViewProxyAgent
     this.safeFetch = opts.safeFetch
+    this.clientAttestationVerifier = opts.clientAttestationVerifier
+    this.spacePolicyManager = opts.spacePolicyManager
     this.authVerifier = opts.authVerifier
     this.oauthProvider = opts.oauthProvider
     this.plcRotationKey = opts.plcRotationKey
     this.cfg = opts.cfg
+    this.spaceNotifications = new SpaceNotifications(this)
+
+    // Built here rather than in fromConfig: the publisher needs the context
+    const progress = opts.spacesMigrationProgress
+    const publisher = new SpacesMigrationPublisher(
+      this,
+      progress,
+      this.cfg.spacesMigration,
+    )
+    this.spacesMigration = {
+      progress,
+      publisher,
+      // Only the sweep seeds; the publisher may have idled before it did
+      sweep: new SpacesMigrationSweep(
+        this,
+        progress,
+        this.cfg.spacesMigration,
+        () => publisher.wake(),
+      ),
+    }
   }
 
   static async fromEnv(
@@ -205,13 +256,19 @@ export class AppContext implements AsyncDisposable {
      *
      * @note **DO NOT** wrap `safeFetch` with any logging or other transforms as
      * this might prevent the use of explicit `redirect: "follow"` init from
-     * working. See {@link safeFetchWrap}.
+     * working. See {@link createSafeFetch}.
      */
-    const safeFetch = safeFetchWrap({
+    const safeFetch = createSafeFetch({
       allowIpHost: false,
       allowImplicitRedirect: false,
       responseMaxSize: cfg.fetch.maxResponseSize,
       ssrfProtection: !cfg.fetch.disableSsrfProtection,
+      // Defaults to a `dns.Resolver` based lookup, or to `dns.lookup` without
+      // SSRF protection
+      lookup:
+        cfg.fetch.useSystemDnsLookup && !cfg.fetch.disableSsrfProtection
+          ? safeSystemDnsLookup
+          : undefined,
 
       fetch: function (input, init) {
         const method =
@@ -487,6 +544,13 @@ export class AppContext implements AsyncDisposable {
         )
       : undefined
 
+    // The OAuth provider's hooks prioritize accounts granted space access
+    const spacesMigrationProgress = new SpacesMigrationProgress(
+      accountManager.db,
+    )
+    const grantsSpaceAccess =
+      overrides?.grantsSpaceAccess ?? defaultGrantsSpaceAccess
+
     const oauthProvider = cfg.oauth.provider
       ? new OAuthProvider({
           issuer: cfg.oauth.issuer,
@@ -582,12 +646,24 @@ export class AppContext implements AsyncDisposable {
               clientConfidential: client.isConfidential,
             })
           },
-          onTokenCreated({ account, client }) {
+          async onTokenCreated({ account, client, scope }) {
             events.sessionCreated({
               source: 'oauth',
               did: account.did,
               clientId: client.id,
             })
+            // The scope has permission sets expanded. A throw here would
+            // revoke the token, and nothing here may wait on PLC.
+            try {
+              if (grantsSpaceAccess(scope)) {
+                await spacesMigrationProgress.bump(account.did)
+              }
+            } catch (err) {
+              oauthLogger.error(
+                { err, did: account.did },
+                'failed to prioritize space authorization',
+              )
+            }
           },
           onTokenRefreshed({ account, client }) {
             events.sessionRefreshed({
@@ -598,6 +674,12 @@ export class AppContext implements AsyncDisposable {
           },
         })
       : undefined
+
+    const spacePolicyManager = new SpacePolicyManager(
+      actorStore,
+      idResolver,
+      (service) => createSafeClient(service, safeFetch, cfg.service.devMode),
+    )
 
     const scopeRefGetter = entrywayClient
       ? new ScopeReferenceGetter(entrywayClient, redisScratch)
@@ -628,6 +710,12 @@ export class AppContext implements AsyncDisposable {
         },
       })
 
+    const clientAttestationVerifier = new ClientAttestationVerifier(
+      safeFetch,
+      oauthVerifier.replayManager,
+      redisScratch,
+    )
+
     const authVerifier = new AuthVerifier(
       accountManager,
       idResolver,
@@ -653,7 +741,7 @@ export class AppContext implements AsyncDisposable {
       },
     )
 
-    return new AppContext({
+    const ctx = new AppContext({
       actorStore,
       blobstore,
       localViewer,
@@ -675,12 +763,16 @@ export class AppContext implements AsyncDisposable {
       proxyAgent,
       appViewProxyAgent,
       safeFetch,
+      clientAttestationVerifier,
+      spacePolicyManager,
       authVerifier,
       oauthProvider,
       plcRotationKey,
       cfg,
+      spacesMigrationProgress,
       ...(overrides ?? {}),
     })
+    return ctx
   }
 
   async appviewAuthHeaders(did: string, lxm: string) {
@@ -712,14 +804,7 @@ export class AppContext implements AsyncDisposable {
    * Any call built from a DID document's service endpoint must use this.
    */
   safeClient(service: string | URL): Client {
-    return new Client(
-      { service, fetch: this.safeFetch },
-      {
-        validateRequest: this.cfg.service.devMode,
-        validateResponse: this.cfg.service.devMode,
-        strictResponseProcessing: this.cfg.service.devMode,
-      },
-    )
+    return createSafeClient(service, this.safeFetch, this.cfg.service.devMode)
   }
 
   async serviceAuthHeaders(did: string, aud: string, lxm: string) {
@@ -745,7 +830,10 @@ export class AppContext implements AsyncDisposable {
   async destroy(): Promise<void> {
     // @TODO Implement this using an AsyncDisposableStack when it becomes
     // widely available.
+    await this.spaceNotifications.destroy()
     try {
+      await this.spacesMigration.publisher.destroy()
+      await this.spacesMigration.sweep.destroy()
       await this.backgroundQueue.destroy()
     } finally {
       try {
@@ -779,6 +867,22 @@ export class AppContext implements AsyncDisposable {
   async [Symbol.asyncDispose]() {
     await this.destroy()
   }
+}
+
+/** See {@link AppContext.safeClient}. */
+function createSafeClient(
+  service: string | URL,
+  safeFetch: Fetch,
+  devMode: boolean,
+): Client {
+  return new Client(
+    { service, fetch: safeFetch },
+    {
+      validateRequest: devMode,
+      validateResponse: devMode,
+      strictResponseProcessing: devMode,
+    },
+  )
 }
 
 const basicAuthHeader = (username: string, password: string) => {
