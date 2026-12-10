@@ -4,7 +4,7 @@ import { formatter } from '@lingui/format-po'
 export default defineConfig({
   format: formatter({ lineNumbers: false }),
   sourceLocale: 'en',
-  locales: ['en', 'sk'],
+  locales: ['en', 'es', 'fr', 'ja', 'ko', 'ro', 'sk', 'sv'],
   fallbackLocales: {
     default: 'en',
   },

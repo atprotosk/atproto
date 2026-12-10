@@ -245,7 +245,7 @@ describe('plc operations', () => {
     expect(mail.subject).toBe(
       `Your Development PDS PLC update code is ${params.token}`,
     )
-    expect(mail.html).toContain('PLC update requested')
+    expect(mail.html).toContain('Žiadosť o vykonanie PLC operácie')
 
     signing.token = params.token
   })

@@ -472,7 +472,7 @@ describe('account', () => {
     expect(mail.subject).toBe(
       `Your Development PDS password reset code is ${params.token}`,
     )
-    expect(mail.html).toContain('Reset password')
+    expect(mail.html).toContain('Obnovenie hesla')
     expect(mail.html).toContain('alice.test')
 
     await agent.api.com.atproto.server.resetPassword({

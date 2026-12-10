@@ -210,7 +210,7 @@ describe('account migration', () => {
     expect(mail.subject).toEqual(
       `Your Development PDS PLC update code is ${params.token}`,
     )
-    expect(mail.html).toContain('We received a request to update your PLC')
+    expect(mail.html).toContain('Žiadosť o vykonanie PLC operácie')
 
     const plcOp = await oldAgent.com.atproto.identity.signPlcOperation({
       token: params.token,
